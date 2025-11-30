@@ -1,6 +1,5 @@
-import { Typography, Button, Grid } from '@mui/material';
-
-import AddTwoToneIcon from '@mui/icons-material/AddTwoTone';
+import { Button, Row, Col } from 'react-bootstrap';
+import { FaPlus } from 'react-icons/fa';
 
 function PageHeader() {
   const user = {
@@ -8,25 +7,23 @@ function PageHeader() {
     avatar: '/static/images/avatars/1.jpg'
   };
   return (
-    <Grid container justifyContent="space-between" alignItems="center">
-      <Grid item>
-        <Typography variant="h3" component="h3" gutterBottom>
-          Transactions
-        </Typography>
-        <Typography variant="subtitle2">
-          {user.name}, these are your recent transactions
-        </Typography>
-      </Grid>
-      <Grid item>
-        <Button
-          sx={{ mt: { xs: 2, md: 0 } }}
-          variant="contained"
-          startIcon={<AddTwoToneIcon fontSize="small" />}
+    <Row className="justify-content-between align-items-center">
+      <Col>
+        <h3 className="mb-2">Projets</h3>
+        <p className="text-muted mb-0">
+          {user.name}, these are your recent projets
+        </p>
+      </Col>
+      <Col xs="auto">
+        <Button 
+          variant="primary"
+          className="d-flex align-items-center gap-2"
         >
-          Create transaction
+          <FaPlus size={14} />
+          Create Projet
         </Button>
-      </Grid>
-    </Grid>
+      </Col>
+    </Row>
   );
 }
 

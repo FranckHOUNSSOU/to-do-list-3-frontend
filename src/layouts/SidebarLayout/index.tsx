@@ -1,6 +1,6 @@
 import { FC, ReactNode } from 'react';
-import { Box, alpha, lighten, useTheme } from '@mui/material';
 import { Outlet } from 'react-router-dom';
+import { Container } from 'react-bootstrap';
 
 import Sidebar from './Sidebar';
 import Header from './Header';
@@ -10,57 +10,22 @@ interface SidebarLayoutProps {
 }
 
 const SidebarLayout: FC<SidebarLayoutProps> = () => {
-  const theme = useTheme();
-
   return (
-    <>
-      <Box
-        sx={{
-          flex: 1,
-          height: '100%',
-
-          '.MuiPageTitle-wrapper': {
-            background:
-              theme.palette.mode === 'dark'
-                ? theme.colors.alpha.trueWhite[5]
-                : theme.colors.alpha.white[50],
-            marginBottom: `${theme.spacing(4)}`,
-            boxShadow:
-              theme.palette.mode === 'dark'
-                ? `0 1px 0 ${alpha(
-                    lighten(theme.colors.primary.main, 0.7),
-                    0.15
-                  )}, 0px 2px 4px -3px rgba(0, 0, 0, 0.2), 0px 5px 12px -4px rgba(0, 0, 0, .1)`
-                : `0px 2px 4px -3px ${alpha(
-                    theme.colors.alpha.black[100],
-                    0.1
-                  )}, 0px 5px 12px -4px ${alpha(
-                    theme.colors.alpha.black[100],
-                    0.05
-                  )}`
-          }
-        }}
-      >
-        <Header />
+    <div className="d-flex flex-column min-vh-100">
+      <Header />
+      <div className="d-flex flex-grow-1">
         <Sidebar />
-        <Box
-          sx={{
-            position: 'relative',
-            zIndex: 5,
-            display: 'block',
-            flex: 1,
-            pt: `${theme.header.height}`,
-            [theme.breakpoints.up('lg')]: {
-              ml: `${theme.sidebar.width}`
-            }
-          }}
-        >
-          <Box display="block">
+        <main className="flex-grow-1 position-relative" style={{ paddingTop: '64px', paddingLeft: '280px' }}>
+          <div className="page-title-wrapper" style={{ 
+            background: '#f8f9fa', 
+            marginBottom: '2rem', 
+            boxShadow: '0px 2px 4px -3px rgba(0, 0, 0, 0.1), 0px 5px 12px -4px rgba(0, 0, 0, 0.05)' 
+          }}>
             <Outlet />
-          </Box>
-        </Box>
-      </Box>
-    </>
+          </div>
+        </main>
+      </div>
+    </div>
   );
 };
 

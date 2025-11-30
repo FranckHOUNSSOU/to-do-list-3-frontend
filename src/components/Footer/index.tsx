@@ -1,43 +1,25 @@
-import { Box, Container, Link, Typography, styled } from '@mui/material';
-
-const FooterWrapper = styled(Container)(
-  ({ theme }) => `
-        margin-top: ${theme.spacing(4)};
-`
-);
+import { Container, Row, Col } from 'react-bootstrap';
 
 function Footer() {
   return (
-    <FooterWrapper className="footer-wrapper">
-      <Box
-        pb={4}
-        display={{ xs: 'block', md: 'flex' }}
-        alignItems="center"
-        textAlign={{ xs: 'center', md: 'left' }}
-        justifyContent="space-between"
-      >
-        <Box>
-          <Typography variant="subtitle1">
-            &copy; 2022 - Tokyo Free White React Typescript Admin Dashboard
-          </Typography>
-        </Box>
-        <Typography
-          sx={{
-            pt: { xs: 2, md: 0 }
-          }}
-          variant="subtitle1"
-        >
-          Crafted by{' '}
-          <Link
-            href="https://bloomui.com"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            BloomUI.com
-          </Link>
-        </Typography>
-      </Box>
-    </FooterWrapper>
+    <Container className="footer-wrapper mt-4">
+      <Row className="pb-4 text-center text-md-start justify-content-between align-items-center">
+        <Col md="auto">
+          <p className="mb-0">
+            &copy;September 2025 - App To Do List create during my academic internship at{' '}
+            <a href="#" style={{color:"#8eef44ff"}}>RightCom</a>
+          </p>
+        </Col>
+        <Col md="auto" className="pt-2 pt-md-0">
+          <p className="mb-0">
+            Crafted by{' '}
+            <a href="#" className="text-decoration-none">
+              Franck Hounssou
+            </a>
+          </p>
+        </Col>
+      </Row>
+    </Container>
   );
 }
 

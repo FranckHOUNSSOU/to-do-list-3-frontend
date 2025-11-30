@@ -1,7 +1,7 @@
 import { FC } from 'react';
 import PropTypes from 'prop-types';
-import AddTwoToneIcon from '@mui/icons-material/AddTwoTone';
-import { Typography, Button, Grid } from '@mui/material';
+import { FaPlus } from 'react-icons/fa';
+import { Row, Col, Button } from 'react-bootstrap';
 
 interface PageTitleProps {
   heading?: string;
@@ -16,31 +16,24 @@ const PageTitle: FC<PageTitleProps> = ({
   ...rest
 }) => {
   return (
-    <Grid
-      container
-      justifyContent="space-between"
-      alignItems="center"
-      {...rest}
-    >
-      <Grid item>
-        <Typography variant="h3" component="h3" gutterBottom>
-          {heading}
-        </Typography>
-        <Typography variant="subtitle2">{subHeading}</Typography>
-      </Grid>
-      <Grid item>
+    <Row className="justify-content-between align-items-center" {...rest}>
+      <Col>
+        <h3 className="mb-2">{heading}</h3>
+        <p className="text-muted mb-0">{subHeading}</p>
+      </Col>
+      <Col xs="auto">
         <Button
           href={docs}
           target="_blank"
           rel="noopener noreferrer"
-          sx={{ mt: { xs: 2, md: 0 } }}
-          variant="contained"
-          startIcon={<AddTwoToneIcon fontSize="small" />}
+          variant="primary"
+          className="mt-2 mt-md-0"
         >
+          <FaPlus className="me-2" size={14} />
           {heading} Documentation
         </Button>
-      </Grid>
-    </Grid>
+      </Col>
+    </Row>
   );
 };
 

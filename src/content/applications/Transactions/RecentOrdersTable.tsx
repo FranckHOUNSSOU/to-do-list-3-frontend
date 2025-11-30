@@ -2,33 +2,10 @@ import { FC, ChangeEvent, useState } from 'react';
 import { format } from 'date-fns';
 import numeral from 'numeral';
 import PropTypes from 'prop-types';
-import {
-  Tooltip,
-  Divider,
-  Box,
-  FormControl,
-  InputLabel,
-  Card,
-  Checkbox,
-  IconButton,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TablePagination,
-  TableRow,
-  TableContainer,
-  Select,
-  MenuItem,
-  Typography,
-  useTheme,
-  CardHeader
-} from '@mui/material';
-
-import Label from 'src/components/Label';
+import DataTable from 'react-data-table-component';
+import { Card, Form, Button, Badge, OverlayTrigger, Tooltip } from 'react-bootstrap';
+import { FaEdit, FaTrash, FaFilter } from 'react-icons/fa';
 import { CryptoOrder, CryptoOrderStatus } from 'src/models/crypto_order';
-import EditTwoToneIcon from '@mui/icons-material/EditTwoTone';
-import DeleteTwoToneIcon from '@mui/icons-material/DeleteTwoTone';
 import BulkActions from './BulkActions';
 
 interface RecentOrdersTableProps {
@@ -44,21 +21,21 @@ const getStatusLabel = (cryptoOrderStatus: CryptoOrderStatus): JSX.Element => {
   const map = {
     failed: {
       text: 'Failed',
-      color: 'error'
+      variant: 'danger'
     },
     completed: {
       text: 'Completed',
-      color: 'success'
+      variant: 'success'
     },
     pending: {
       text: 'Pending',
-      color: 'warning'
+      variant: 'warning'
     }
   };
 
-  const { text, color }: any = map[cryptoOrderStatus];
+  const { text, variant }: any = map[cryptoOrderStatus];
 
-  return <Label color={color}>{text}</Label>;
+  return <Badge bg={variant}>{text}</Badge>;
 };
 
 const applyFilters = (
@@ -85,272 +62,166 @@ const applyPagination = (
 };
 
 const RecentOrdersTable: FC<RecentOrdersTableProps> = ({ cryptoOrders }) => {
-  const [selectedCryptoOrders, setSelectedCryptoOrders] = useState<string[]>(
-    []
-  );
-  const selectedBulkActions = selectedCryptoOrders.length > 0;
-  const [page, setPage] = useState<number>(0);
-  const [limit, setLimit] = useState<number>(5);
+  const [selectedRows, setSelectedRows] = useState<CryptoOrder[]>([]);
   const [filters, setFilters] = useState<Filters>({
     status: null
   });
 
   const statusOptions = [
-    {
-      id: 'all',
-      name: 'All'
-    },
-    {
-      id: 'completed',
-      name: 'Completed'
-    },
-    {
-      id: 'pending',
-      name: 'Pending'
-    },
-    {
-      id: 'failed',
-      name: 'Failed'
-    }
+    { value: 'all', label: 'All' },
+    { value: 'completed', label: 'Completed' },
+    { value: 'pending', label: 'Pending' },
+    { value: 'failed', label: 'Failed' }
   ];
 
-  const handleStatusChange = (e: ChangeEvent<HTMLInputElement>): void => {
+  const handleStatusChange = (e: ChangeEvent<HTMLSelectElement>): void => {
     let value = null;
-
     if (e.target.value !== 'all') {
-      value = e.target.value;
+      value = e.target.value as CryptoOrderStatus;
     }
-
     setFilters((prevFilters) => ({
       ...prevFilters,
       status: value
     }));
   };
 
-  const handleSelectAllCryptoOrders = (
-    event: ChangeEvent<HTMLInputElement>
-  ): void => {
-    setSelectedCryptoOrders(
-      event.target.checked
-        ? cryptoOrders.map((cryptoOrder) => cryptoOrder.id)
-        : []
-    );
-  };
-
-  const handleSelectOneCryptoOrder = (
-    event: ChangeEvent<HTMLInputElement>,
-    cryptoOrderId: string
-  ): void => {
-    if (!selectedCryptoOrders.includes(cryptoOrderId)) {
-      setSelectedCryptoOrders((prevSelected) => [
-        ...prevSelected,
-        cryptoOrderId
-      ]);
-    } else {
-      setSelectedCryptoOrders((prevSelected) =>
-        prevSelected.filter((id) => id !== cryptoOrderId)
-      );
-    }
-  };
-
-  const handlePageChange = (event: any, newPage: number): void => {
-    setPage(newPage);
-  };
-
-  const handleLimitChange = (event: ChangeEvent<HTMLInputElement>): void => {
-    setLimit(parseInt(event.target.value));
+  const handleSelectedRowsChange = (state: any) => {
+    setSelectedRows(state.selectedRows);
   };
 
   const filteredCryptoOrders = applyFilters(cryptoOrders, filters);
-  const paginatedCryptoOrders = applyPagination(
-    filteredCryptoOrders,
-    page,
-    limit
-  );
-  const selectedSomeCryptoOrders =
-    selectedCryptoOrders.length > 0 &&
-    selectedCryptoOrders.length < cryptoOrders.length;
-  const selectedAllCryptoOrders =
-    selectedCryptoOrders.length === cryptoOrders.length;
-  const theme = useTheme();
+
+  const columns = [
+    {
+      name: 'Order Details',
+      selector: (row: CryptoOrder) => row.orderDetails,
+      cell: (row: CryptoOrder) => (
+        <div>
+          <div className="fw-bold">{row.orderDetails}</div>
+          <small className="text-muted">
+            {format(row.orderDate, 'MMMM dd yyyy')}
+          </small>
+        </div>
+      ),
+      sortable: true,
+    },
+    {
+      name: 'Order ID',
+      selector: (row: CryptoOrder) => row.orderID,
+      cell: (row: CryptoOrder) => (
+        <span className="fw-bold">{row.orderID}</span>
+      ),
+      sortable: true,
+    },
+    {
+      name: 'Source',
+      selector: (row: CryptoOrder) => row.sourceName,
+      cell: (row: CryptoOrder) => (
+        <div>
+          <div className="fw-bold">{row.sourceName}</div>
+          <small className="text-muted">{row.sourceDesc}</small>
+        </div>
+      ),
+      sortable: true,
+    },
+    {
+      name: 'Amount',
+      selector: (row: CryptoOrder) => row.amount,
+      cell: (row: CryptoOrder) => (
+        <div className="text-end">
+          <div className="fw-bold">
+            {row.amountCrypto}{row.cryptoCurrency}
+          </div>
+          <small className="text-muted">
+            {numeral(row.amount).format(`${row.currency}0,0.00`)}
+          </small>
+        </div>
+      ),
+      sortable: true,
+      right: true,
+    },
+    {
+      name: 'Status',
+      selector: (row: CryptoOrder) => row.status,
+      cell: (row: CryptoOrder) => getStatusLabel(row.status),
+      sortable: true,
+      right: true,
+    },
+    {
+      name: 'Actions',
+      cell: (row: CryptoOrder) => (
+        <div className="d-flex gap-2">
+          <OverlayTrigger
+            placement="top"
+            overlay={<Tooltip id="edit-tooltip">Edit Order</Tooltip>}
+          >
+            <Button variant="outline-primary" size="sm">
+              <FaEdit />
+            </Button>
+          </OverlayTrigger>
+          <OverlayTrigger
+            placement="top"
+            overlay={<Tooltip id="delete-tooltip">Delete Order</Tooltip>}
+          >
+            <Button variant="outline-danger" size="sm">
+              <FaTrash />
+            </Button>
+          </OverlayTrigger>
+        </div>
+      ),
+      ignoreRowClick: true,
+      allowOverflow: true,
+      button: true,
+      right: true,
+    },
+  ];
+
+  const contextActions = selectedRows.length > 0 ? (
+    <BulkActions />
+  ) : null;
 
   return (
     <Card>
-      {selectedBulkActions && (
-        <Box flex={1} p={2}>
-          <BulkActions />
-        </Box>
-      )}
-      {!selectedBulkActions && (
-        <CardHeader
-          action={
-            <Box width={150}>
-              <FormControl fullWidth variant="outlined">
-                <InputLabel>Status</InputLabel>
-                <Select
-                  value={filters.status || 'all'}
-                  onChange={handleStatusChange}
-                  label="Status"
-                  autoWidth
-                >
-                  {statusOptions.map((statusOption) => (
-                    <MenuItem key={statusOption.id} value={statusOption.id}>
-                      {statusOption.name}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
-            </Box>
-          }
-          title="Recent Orders"
+      <Card.Header className="d-flex justify-content-between align-items-center">
+        <h5 className="mb-0">Recent Orders</h5>
+        <div className="d-flex align-items-center gap-2">
+          <FaFilter className="text-muted" />
+          <Form.Select
+            value={filters.status || 'all'}
+            onChange={handleStatusChange}
+            style={{ width: '150px' }}
+          >
+            {statusOptions.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </Form.Select>
+        </div>
+      </Card.Header>
+      <Card.Body className="p-0">
+        <DataTable
+          columns={columns}
+          data={filteredCryptoOrders}
+          selectableRows
+          onSelectedRowsChange={handleSelectedRowsChange}
+          contextActions={contextActions}
+          pagination
+          paginationPerPage={10}
+          paginationRowsPerPageOptions={[5, 10, 15, 20, 25, 30]}
+          highlightOnHover
+          striped
+          responsive
+          customStyles={{
+            headCells: {
+              style: {
+                fontWeight: 'bold',
+                backgroundColor: '#f8f9fa',
+              },
+            },
+          }}
         />
-      )}
-      <Divider />
-      <TableContainer>
-        <Table>
-          <TableHead>
-            <TableRow>
-              <TableCell padding="checkbox">
-                <Checkbox
-                  color="primary"
-                  checked={selectedAllCryptoOrders}
-                  indeterminate={selectedSomeCryptoOrders}
-                  onChange={handleSelectAllCryptoOrders}
-                />
-              </TableCell>
-              <TableCell>Order Details</TableCell>
-              <TableCell>Order ID</TableCell>
-              <TableCell>Source</TableCell>
-              <TableCell align="right">Amount</TableCell>
-              <TableCell align="right">Status</TableCell>
-              <TableCell align="right">Actions</TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {paginatedCryptoOrders.map((cryptoOrder) => {
-              const isCryptoOrderSelected = selectedCryptoOrders.includes(
-                cryptoOrder.id
-              );
-              return (
-                <TableRow
-                  hover
-                  key={cryptoOrder.id}
-                  selected={isCryptoOrderSelected}
-                >
-                  <TableCell padding="checkbox">
-                    <Checkbox
-                      color="primary"
-                      checked={isCryptoOrderSelected}
-                      onChange={(event: ChangeEvent<HTMLInputElement>) =>
-                        handleSelectOneCryptoOrder(event, cryptoOrder.id)
-                      }
-                      value={isCryptoOrderSelected}
-                    />
-                  </TableCell>
-                  <TableCell>
-                    <Typography
-                      variant="body1"
-                      fontWeight="bold"
-                      color="text.primary"
-                      gutterBottom
-                      noWrap
-                    >
-                      {cryptoOrder.orderDetails}
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary" noWrap>
-                      {format(cryptoOrder.orderDate, 'MMMM dd yyyy')}
-                    </Typography>
-                  </TableCell>
-                  <TableCell>
-                    <Typography
-                      variant="body1"
-                      fontWeight="bold"
-                      color="text.primary"
-                      gutterBottom
-                      noWrap
-                    >
-                      {cryptoOrder.orderID}
-                    </Typography>
-                  </TableCell>
-                  <TableCell>
-                    <Typography
-                      variant="body1"
-                      fontWeight="bold"
-                      color="text.primary"
-                      gutterBottom
-                      noWrap
-                    >
-                      {cryptoOrder.sourceName}
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary" noWrap>
-                      {cryptoOrder.sourceDesc}
-                    </Typography>
-                  </TableCell>
-                  <TableCell align="right">
-                    <Typography
-                      variant="body1"
-                      fontWeight="bold"
-                      color="text.primary"
-                      gutterBottom
-                      noWrap
-                    >
-                      {cryptoOrder.amountCrypto}
-                      {cryptoOrder.cryptoCurrency}
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary" noWrap>
-                      {numeral(cryptoOrder.amount).format(
-                        `${cryptoOrder.currency}0,0.00`
-                      )}
-                    </Typography>
-                  </TableCell>
-                  <TableCell align="right">
-                    {getStatusLabel(cryptoOrder.status)}
-                  </TableCell>
-                  <TableCell align="right">
-                    <Tooltip title="Edit Order" arrow>
-                      <IconButton
-                        sx={{
-                          '&:hover': {
-                            background: theme.colors.primary.lighter
-                          },
-                          color: theme.palette.primary.main
-                        }}
-                        color="inherit"
-                        size="small"
-                      >
-                        <EditTwoToneIcon fontSize="small" />
-                      </IconButton>
-                    </Tooltip>
-                    <Tooltip title="Delete Order" arrow>
-                      <IconButton
-                        sx={{
-                          '&:hover': { background: theme.colors.error.lighter },
-                          color: theme.palette.error.main
-                        }}
-                        color="inherit"
-                        size="small"
-                      >
-                        <DeleteTwoToneIcon fontSize="small" />
-                      </IconButton>
-                    </Tooltip>
-                  </TableCell>
-                </TableRow>
-              );
-            })}
-          </TableBody>
-        </Table>
-      </TableContainer>
-      <Box p={2}>
-        <TablePagination
-          component="div"
-          count={filteredCryptoOrders.length}
-          onPageChange={handlePageChange}
-          onRowsPerPageChange={handleLimitChange}
-          page={page}
-          rowsPerPage={limit}
-          rowsPerPageOptions={[5, 10, 25, 30]}
-        />
-      </Box>
+      </Card.Body>
     </Card>
   );
 };

@@ -1,86 +1,66 @@
 import { ChangeEvent, useState } from 'react';
 import {
-  Box,
-  Grid,
-  Radio,
-  FormControlLabel,
-  Typography,
+  Container,
+  Row,
+  Col,
+  Form,
   Card,
-  CardHeader,
-  Divider,
-  lighten,
-  CardActionArea,
-  CardContent,
+  OverlayTrigger,
   Tooltip,
-  IconButton,
-  Avatar,
-  styled
-} from '@mui/material';
-import DeleteTwoToneIcon from '@mui/icons-material/DeleteTwoTone';
-import AddTwoToneIcon from '@mui/icons-material/AddTwoTone';
+  Button
+} from 'react-bootstrap';
+import { FiTrash2, FiPlus } from 'react-icons/fi';
+import 'bootstrap/dist/css/bootstrap.min.css';
 
-const AvatarAddWrapper = styled(Avatar)(
-  ({ theme }) => `
-        background: ${theme.colors.alpha.black[5]};
-        color: ${theme.colors.primary.main};
-        width: ${theme.spacing(8)};
-        height: ${theme.spacing(8)};
-`
-);
+// Custom styles
+const avatarAddStyle = {
+  background: '#f8f9fa',
+  color: '#0d6efd',
+  width: '64px',
+  height: '64px',
+  borderRadius: '50%',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  margin: '0 auto'
+};
 
-const CardLogo = styled('img')(
-  ({ theme }) => `
-      border: 1px solid ${theme.colors.alpha.black[30]};
-      border-radius: ${theme.general.borderRadius};
-      padding: ${theme.spacing(1)};
-      margin-right: ${theme.spacing(2)};
-      background: ${theme.colors.alpha.white[100]};
-`
-);
+const cardLogoStyle = {
+  border: '1px solid #dee2e6',
+  borderRadius: '0.375rem',
+  padding: '0.5rem',
+  marginRight: '1rem',
+  background: '#ffffff',
+  width: '60px',
+  height: '40px',
+  objectFit: 'contain' as const
+};
 
-const CardAddAction = styled(Card)(
-  ({ theme }) => `
-        border: ${theme.colors.primary.main} dashed 1px;
-        height: 100%;
-        color: ${theme.colors.primary.main};
-        box-shadow: none;
-        
-        .MuiCardActionArea-root {
-          height: 100%;
-          justify-content: center;
-          align-items: center;
-          display: flex;
-        }
-        
-        .MuiTouchRipple-root {
-          opacity: .2;
-        }
-        
-        &:hover {
-          border-color: ${theme.colors.alpha.black[100]};
-        }
-`
-);
+const cardAddStyle = {
+  border: '2px dashed #0d6efd',
+  height: '100%',
+  color: '#0d6efd',
+  boxShadow: 'none',
+  cursor: 'pointer'
+};
 
-const IconButtonError = styled(IconButton)(
-  ({ theme }) => `
-     background: ${theme.colors.error.lighter};
-     color: ${theme.colors.error.main};
-     padding: ${theme.spacing(0.5)};
+const deleteButtonStyle = {
+  backgroundColor: '#f8d7da',
+  color: '#721c24',
+  border: 'none',
+  borderRadius: '50%',
+  width: '32px',
+  height: '32px',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center'
+};
 
-     &:hover {
-      background: ${lighten(theme.colors.error.lighter, 0.4)};
-     }
-`
-);
-
-const CardCc = styled(Card)(
-  ({ theme }) => `
-     border: 1px solid ${theme.colors.alpha.black[30]};
-     background: ${theme.colors.alpha.black[5]};
-     box-shadow: none;
-`
-);
+const cardCcStyle = {
+  border: '1px solid #dee2e6',
+  backgroundColor: '#f8f9fa',
+  boxShadow: 'none'
+};
 
 function MyCards() {
   const data = {
@@ -97,117 +77,112 @@ function MyCards() {
 
   return (
     <Card>
-      <CardHeader subheader={data.savedCards + ' saved cards'} title="Cards" />
-      <Divider />
-      <Box p={3}>
-        <Grid container spacing={3}>
-          <Grid item xs={12} sm={6}>
-            <CardCc sx={{ px: 2, pt: 2, pb: 1 }}>
-              <Box display="flex" alignItems="center">
-                <CardLogo
+      <Card.Header>
+        <Card.Title>Cards</Card.Title>
+        <Card.Subtitle className="text-muted">{data.savedCards} saved cards</Card.Subtitle>
+      </Card.Header>
+      <Card.Body>
+        <Row className="g-3">
+          <Col xs={12} sm={6}>
+            <Card style={cardCcStyle} className="p-3">
+              <div className="d-flex align-items-center mb-3">
+                <img
                   src="/static/images/placeholders/logo/visa.png"
                   alt="Visa"
+                  style={cardLogoStyle}
                 />
-                <Box>
-                  <Typography variant="h3" fontWeight="normal">
-                    •••• 6879
-                  </Typography>
-                  <Typography variant="subtitle2">
-                    Expires:{' '}
-                    <Typography component="span" color="text.primary">
-                      12/24
-                    </Typography>
-                  </Typography>
-                </Box>
-              </Box>
-              <Box
-                pt={3}
-                display="flex"
-                alignItems="center"
-                justifyContent="space-between"
-              >
-                <FormControlLabel
+                <div>
+                  <h4 className="mb-1 fw-normal">•••• 6879</h4>
+                  <small className="text-muted">
+                    Expires: <span className="text-dark">12/24</span>
+                  </small>
+                </div>
+              </div>
+              <div className="d-flex align-items-center justify-content-between">
+                <Form.Check
+                  type="radio"
+                  id="card-a"
+                  name="primary-card"
                   value="a"
-                  control={
-                    <Radio
-                      checked={selectedValue === 'a'}
-                      onChange={handleChange}
-                      value="a"
-                      color="primary"
-                      name="primary-card"
-                    />
-                  }
+                  checked={selectedValue === 'a'}
+                  onChange={handleChange}
                   label="Primary"
                 />
-                <Tooltip arrow title="Remove this card">
-                  <IconButtonError onClick={() => handleDelete()}>
-                    <DeleteTwoToneIcon fontSize="small" />
-                  </IconButtonError>
-                </Tooltip>
-              </Box>
-            </CardCc>
-          </Grid>
-          <Grid item xs={12} sm={6}>
-            <CardCc sx={{ px: 2, pt: 2, pb: 1 }}>
-              <Box display="flex" alignItems="center">
-                <CardLogo
+                <OverlayTrigger
+                  placement="top"
+                  overlay={<Tooltip>Remove this card</Tooltip>}
+                >
+                  <button
+                    style={deleteButtonStyle}
+                    onClick={() => handleDelete()}
+                    className="btn"
+                  >
+                    <FiTrash2 size={14} />
+                  </button>
+                </OverlayTrigger>
+              </div>
+            </Card>
+          </Col>
+          <Col xs={12} sm={6}>
+            <Card style={cardCcStyle} className="p-3">
+              <div className="d-flex align-items-center mb-3">
+                <img
                   src="/static/images/placeholders/logo/mastercard.png"
-                  alt="Visa"
+                  alt="Mastercard"
+                  style={cardLogoStyle}
                 />
-                <Box>
-                  <Typography variant="h3" fontWeight="normal">
-                    •••• 4634
-                  </Typography>
-                  <Typography variant="subtitle2">
-                    Expires:{' '}
-                    <Typography component="span" color="text.primary">
-                      6/22
-                    </Typography>
-                  </Typography>
-                </Box>
-              </Box>
-              <Box
-                pt={3}
-                display="flex"
-                alignItems="center"
-                justifyContent="space-between"
-              >
-                <FormControlLabel
+                <div>
+                  <h4 className="mb-1 fw-normal">•••• 4634</h4>
+                  <small className="text-muted">
+                    Expires: <span className="text-dark">6/22</span>
+                  </small>
+                </div>
+              </div>
+              <div className="d-flex align-items-center justify-content-between">
+                <Form.Check
+                  type="radio"
+                  id="card-b"
+                  name="primary-card"
                   value="b"
-                  control={
-                    <Radio
-                      checked={selectedValue === 'b'}
-                      onChange={handleChange}
-                      value="b"
-                      color="primary"
-                      name="primary-card"
-                    />
-                  }
+                  checked={selectedValue === 'b'}
+                  onChange={handleChange}
                   label="Primary"
                 />
-                <Tooltip arrow title="Remove this card">
-                  <IconButtonError onClick={() => handleDelete()}>
-                    <DeleteTwoToneIcon fontSize="small" />
-                  </IconButtonError>
-                </Tooltip>
-              </Box>
-            </CardCc>
-          </Grid>
-          <Grid item xs={12} sm={6}>
-            <Tooltip arrow title="Click to add a new card">
-              <CardAddAction>
-                <CardActionArea sx={{ px: 1 }}>
-                  <CardContent>
-                    <AvatarAddWrapper>
-                      <AddTwoToneIcon fontSize="large" />
-                    </AvatarAddWrapper>
-                  </CardContent>
-                </CardActionArea>
-              </CardAddAction>
-            </Tooltip>
-          </Grid>
-        </Grid>
-      </Box>
+                <OverlayTrigger
+                  placement="top"
+                  overlay={<Tooltip>Remove this card</Tooltip>}
+                >
+                  <button
+                    style={deleteButtonStyle}
+                    onClick={() => handleDelete()}
+                    className="btn"
+                  >
+                    <FiTrash2 size={14} />
+                  </button>
+                </OverlayTrigger>
+              </div>
+            </Card>
+          </Col>
+          <Col xs={12} sm={6}>
+            <OverlayTrigger
+              placement="top"
+              overlay={<Tooltip>Click to add a new card</Tooltip>}
+            >
+              <Card 
+                style={cardAddStyle} 
+                className="h-100 d-flex align-items-center justify-content-center p-4"
+              >
+                <div className="text-center">
+                  <div style={avatarAddStyle} className="mb-2">
+                    <FiPlus size={32} />
+                  </div>
+                  <p className="mb-0">Add New Card</p>
+                </div>
+              </Card>
+            </OverlayTrigger>
+          </Col>
+        </Row>
+      </Card.Body>
     </Card>
   );
 }

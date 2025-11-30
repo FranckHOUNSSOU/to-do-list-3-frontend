@@ -1,12 +1,6 @@
 import { FC, ReactNode } from 'react';
 import PropTypes from 'prop-types';
-import { Box, Container, styled } from '@mui/material';
-
-const PageTitle = styled(Box)(
-  ({ theme }) => `
-        padding: ${theme.spacing(4)};
-`
-);
+import { Container } from 'react-bootstrap';
 
 interface PageTitleWrapperProps {
   children?: ReactNode;
@@ -14,9 +8,9 @@ interface PageTitleWrapperProps {
 
 const PageTitleWrapper: FC<PageTitleWrapperProps> = ({ children }) => {
   return (
-    <PageTitle className="MuiPageTitle-wrapper">
-      <Container maxWidth="lg">{children}</Container>
-    </PageTitle>
+    <div className="page-title-wrapper py-4">
+      <Container fluid="lg">{children}</Container>
+    </div>
   );
 };
 
